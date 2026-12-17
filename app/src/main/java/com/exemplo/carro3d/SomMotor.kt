@@ -1,0 +1,4 @@
+package com.exemplo.carro3d
+import android.media.*
+import kotlin.math.*
+class SomMotor{private var t:AudioTrack?=null;private var r=false;@Volatile var rpm=0f;@Volatile var marcha=1;@Volatile var velocidade=0f;fun iniciar(){if(r)return;r=true;Thread{val rate=22050;val buf=2048;t=AudioTrack(AudioManager.STREAM_MUSIC,rate,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT,buf*2,AudioTrack.MODE_STREAM);t?.play();val p=ShortArray(buf);var f=0.0;while(r){val fr=40.0+rpm*120.0+marcha*8.0;val v=(12000*(0.3f+velocidade/200f)).toInt();for(i in p.indices){f+=2*Math.PI*fr/rate;p[i]=(sin(f)*v+sin(f*0.5)*v/2).toInt().toShort()};t?.write(p,0,buf)}}.start()};fun parar(){r=false;t?.stop();t?.release()}}
