@@ -21,7 +21,7 @@ class MainActivity : Activity() {
  fun dp(v:Int) = (v*resources.displayMetrics.density).toInt()
  override fun onCreate(s: Bundle?) {
   super.onCreate(s)
-  renderer = CarroRenderer(this, fisica, som)
+  renderer = CarroRenderer()
   val gl = GLSurfaceView(this).apply{ setEGLContextClientVersion(2); setRenderer(renderer) }
   val root = FrameLayout(this)
   root.addView(gl)
@@ -60,6 +60,7 @@ class MainActivity : Activity() {
    Thread{
     while(true){
      Thread.sleep(100)
+     if(hud.visibility==View.VISIBLE) fisica.atualizar(true, 0.1f)
      runOnUiThread{
       txtVel.text="${fisica.velocidade.toInt()} km/h"
       txtMarcha.text="${fisica.marcha}a | ${if(fisica.automatico) "AUTO" else "MANUAL"}"
