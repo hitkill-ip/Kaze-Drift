@@ -13,9 +13,9 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 
-class MainActivity {
+class MainActivity : Activity() {
  var fisica = CarroFisica()
- var som = SomMotor() : Activity() {
+ var som = SomMotor()
 
     private lateinit var glView: GLSurfaceView
     private val renderer = CarroRenderer()
