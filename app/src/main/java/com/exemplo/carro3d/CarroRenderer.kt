@@ -28,7 +28,6 @@ class Malha(dados: FloatArray) {
 }
 
 class CarroRenderer : GLSurfaceView.Renderer {
- var velocidade = 0f
 
     // ---------- Entrada (escrita pela UI, lida pela thread GL) ----------
     @Volatile var acelerar = false
@@ -127,7 +126,7 @@ class CarroRenderer : GLSurfaceView.Renderer {
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
         GLES20.glViewport(0, 0, width, height)
         val aspecto = width.toFloat() / height.coerceAtLeast(1)
-        Matrix.perspectiveM(proj, 0, 60f + (velocidade / 150f) * 25f, aspecto, 0.5f, 2500f)
+        Matrix.perspectiveM(proj, 0, 60f + (velocidade / 45f) * 25f, aspecto, 0.5f, 2500f)
     }
 
     override fun onDrawFrame(gl: GL10?) {

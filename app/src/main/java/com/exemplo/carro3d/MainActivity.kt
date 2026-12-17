@@ -151,7 +151,7 @@ class MainActivity : Activity() {
  btnMenos.setOnClickListener{fisica.descerMarcha()}
  btnAuto.setOnClickListener{fisica.automatico=!fisica.automatico; btnAuto.text=if(fisica.automatico)"AUTO" else "MANUAL"}
  val h = android.os.Handler(mainLooper)
- val upd = object:Runnable{override fun run(){fisica.atualizar(true,0.016f); som.rpm=fisica.rpm; som.marcha=fisica.marcha; som.velocidade=fisica.velocidade; renderer.velocidade=fisica.velocidade; txtVel.text=fisica.velocidade.toInt().toString()+" km/h"; txtMarcha.text=fisica.marcha.toString()+"a | "+if(fisica.automatico)"AUTO" else "MANUAL"; h.postDelayed(this,16)}}
+ val upd = object:Runnable{override fun run(){fisica.atualizar(true,0.016f); som.rpm=fisica.rpm; som.marcha=fisica.marcha; som.velocidade=fisica.velocidade; txtVel.text=fisica.velocidade.toInt().toString()+" km/h"; txtMarcha.text=fisica.marcha.toString()+"a | "+if(fisica.automatico)"AUTO" else "MANUAL"; h.postDelayed(this,16)}}
  btnIniciar.setOnClickListener{ som.iniciar(); h.post(upd) }
 
  return root
