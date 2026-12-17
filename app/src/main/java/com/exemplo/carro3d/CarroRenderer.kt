@@ -28,7 +28,7 @@ class Malha(dados: FloatArray) {
 }
 
 class CarroRenderer : GLSurfaceView.Renderer {
- var velocidade = 0f : GLSurfaceView.Renderer {
+ var velocidade = 0f
 
     // ---------- Entrada (escrita pela UI, lida pela thread GL) ----------
     @Volatile var acelerar = false
