@@ -144,15 +144,17 @@ class MainActivity : Activity() {
  val btnMais = Button(this).apply{text="+";textSize=22f}
  val btnMenos = Button(this).apply{text="-";textSize=22f}
  val btnAuto = Button(this).apply{text="AUTO";textSize=16f}
- val linha = LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER;addView(btnMenos);addView(btnAuto);addView(btnMais)}
+ val linha = LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER;addView(btnMenos);addView(btnMais)}
+ root.addView(btnAuto, FrameLayout.LayoutParams(-2,-2).apply{gravity=Gravity.TOP or Gravity.END;topMargin=dp(8);rightMargin=dp(8)})
  val painel = LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;addView(txtVel);addView(txtMarcha);addView(linha)}
+ btnMais.visibility=android.view.View.GONE; btnMenos.visibility=android.view.View.GONE; painel.visibility=android.view.View.GONE
  root.addView(painel, FrameLayout.LayoutParams(-1,-2).apply{gravity=Gravity.TOP or Gravity.CENTER_HORIZONTAL;topMargin=dp(16)})
  btnMais.setOnClickListener{fisica.subirMarcha()}
  btnMenos.setOnClickListener{fisica.descerMarcha()}
- btnAuto.setOnClickListener{fisica.automatico=!fisica.automatico; btnAuto.text=if(fisica.automatico)"AUTO" else "MANUAL"}
+ btnAuto.setOnClickListener{fisica.automatico=!fisica.automatico; btnMais.visibility=if(fisica.automatico) android.view.View.GONE else android.view.View.VISIBLE; btnMenos.visibility=if(fisica.automatico) android.view.View.GONE else android.view.View.VISIBLE; btnAuto.text=if(fisica.automatico)"AUTO" else "MANUAL"}
  val h = android.os.Handler(mainLooper)
  val upd = object:Runnable{override fun run(){fisica.atualizar(true,0.016f); som.rpm=fisica.rpm; som.marcha=fisica.marcha; som.velocidade=fisica.velocidade; txtVel.text=fisica.velocidade.toInt().toString()+" km/h"; txtMarcha.text=fisica.marcha.toString()+"a | "+if(fisica.automatico)"AUTO" else "MANUAL"; h.postDelayed(this,16)}}
- btnIniciar.setOnClickListener{ som.iniciar(); h.post(upd) }
+ btnIniciar.setOnClickListener{ painel.visibility=android.view.View.VISIBLE; som.iniciar(); h.post(upd) }
 
  return root
     }
