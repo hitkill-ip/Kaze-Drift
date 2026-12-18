@@ -161,7 +161,7 @@ class CarroRenderer : GLSurfaceView.Renderer {
 
     // ---------- Física ----------
     private fun atualizar(dt: Float) {
-        if (acelerar) velocidade += 20f * dt
+        if (acelerar) velocidade += 40f * dt
         if (freio) velocidade -= 32f * dt
         if (!acelerar && !freio) velocidade -= velocidade * 0.8f * dt
         val maxMs = when(marchaAtual) { 1 -> 10f/3.6f; 2 -> 40f/3.6f; 3 -> 80f/3.6f; 4 -> 120f/3.6f; else -> 160f/3.6f }
