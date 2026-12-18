@@ -56,6 +56,9 @@ class MainActivity : Activity() {
   linhaPedais.visibility=View.GONE
   root.addView(linhaPedais, FrameLayout.LayoutParams(-1,-2).apply{ gravity=Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; bottomMargin=dp(16) })
   // mostra pedais junto com o HUD
+  val linhaPedais = LinearLayout(this).apply{ orientation=LinearLayout.HORIZONTAL; gravity=Gravity.BOTTOM or Gravity.CENTER; addView(btnFreio); addView(btnAcel) }
+  linhaPedais.visibility=View.GONE
+  root.addView(linhaPedais, FrameLayout.LayoutParams(-1,-2).apply{ gravity=Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; bottomMargin=dp(16) })
   setContentView(root)
   btnAuto.setOnClickListener{
    fisica.automatico=!fisica.automatico
