@@ -67,6 +67,7 @@ class MainActivity : Activity() {
   btnMais.setOnClickListener{ fisica.subirMarcha() }
   btnMenos.setOnClickListener{ fisica.descerMarcha() }
   btnIniciar.setOnClickListener{
+   renderer.jogando=true
    menu.visibility=View.GONE
    hud.visibility=View.VISIBLE
    linhaPedais.visibility=View.VISIBLE
@@ -75,7 +76,7 @@ class MainActivity : Activity() {
    Thread{
     while(true){
      Thread.sleep(100)
-     if(hud.visibility==View.VISIBLE) fisica.atualizar(renderer.acelerar, 0.1f); renderer.velocidade=fisica.velocidade/3.6f
+     if(hud.visibility==View.VISIBLE) fisica.atualizar(renderer.acelerar, 0.1f)
      runOnUiThread{
       txtVel.text="${fisica.velocidade.toInt()} km/h"
       txtMarcha.text="${fisica.marcha}a | ${if(fisica.automatico) "AUTO" else "MANUAL"}"
