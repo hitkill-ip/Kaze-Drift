@@ -159,11 +159,10 @@ class CarroRenderer : GLSurfaceView.Renderer {
 
     // ---------- Física ----------
     private fun atualizar(dt: Float) {
-                // freio na Fisica, nao aqui
-        // if (freio) velocidade -= 32f * dt
+        if (acelerar) velocidade += 20f * dt
+        if (freio) velocidade -= 32f * dt
         if (!acelerar && !freio) velocidade -= velocidade * 0.8f * dt
-        // velocidade vem da Fisica
-        // velocidade = velocidade.coerceIn(-10f, 45f)
+        velocidade = velocidade.coerceIn(-10f, 45f)
 
         val esterco = (velocidade / 8f).coerceIn(-1f, 1f)
         if (esquerda) heading += 100f * dt * esterco
