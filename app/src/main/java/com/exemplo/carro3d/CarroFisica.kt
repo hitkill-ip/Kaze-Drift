@@ -14,6 +14,7 @@ class CarroFisica {
             if (rpm > 0.95f && marcha < 5) { marcha++; tempoTroca = 0.7f }
             else if (rpm < 0.10f && marcha > 1 && !acelerando) { marcha--; tempoTroca = 0.7f }
         }
+        if (velocidade == 0f && automatico) marcha = 1
         val f2 = maxDaMarcha(marcha) - minDaMarcha(marcha)
         rpm = if (f2 > 0) ((velocidade - minDaMarcha(marcha)) / f2).coerceIn(0f, 1f) else 0f
     }
