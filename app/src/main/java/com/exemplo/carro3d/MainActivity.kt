@@ -99,7 +99,7 @@ class MainActivity : Activity() {
      Thread.sleep(100)
      if(hud.visibility==View.VISIBLE) // fisica desligada - renderer é a fisica real
      runOnUiThread{
-      txtVel.text="${renderer.velocidade * 3.6f.toInt()} km/h"
+      txtVel.text="${fisica.velocidade.toInt()} km/h"
       txtMarcha.text="${fisica.marcha}a | ${if(fisica.automatico) "AUTO" else "MANUAL"}"
      }
     }
