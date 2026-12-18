@@ -44,7 +44,8 @@ class MainActivity : Activity() {
   hud = LinearLayout(this).apply{ orientation=LinearLayout.VERTICAL; gravity=Gravity.TOP or Gravity.CENTER_HORIZONTAL; visibility=View.GONE; addView(txtVel); addView(txtMarcha); addView(linhaMarcha) }
   root.addView(hud, FrameLayout.LayoutParams(-1,-2).apply{ gravity=Gravity.TOP or Gravity.CENTER_HORIZONTAL; topMargin=dp(8) })
   // PEDAIS + VOLANTE
-  fun hold(b: Button, on: ()->Unit, off: ()->Unit): Button {
+  var editandoHud = false
+    fun hold(b: Button, on: ()->Unit, off: ()->Unit): Button {
    b.setOnTouchListener{ _, e ->
     if(e.action==android.view.MotionEvent.ACTION_DOWN) on()
     if(e.action==android.view.MotionEvent.ACTION_UP || e.action==android.view.MotionEvent.ACTION_CANCEL) off()
@@ -53,6 +54,26 @@ class MainActivity : Activity() {
   }
   val btnAcel = hold(Button(this).apply{ text="ACELERAR"; setBackgroundColor(Color.GREEN) }, { renderer.acelerar=true }, { renderer.acelerar=false })
   val btnFreio = hold(Button(this).apply{ text="FREIO"; setBackgroundColor(Color.RED); setTextColor(Color.WHITE) }, { renderer.freio=true }, { renderer.freio=false })
+
+    val btnEsq = hold(Button(this).apply{ text="◀"; setBackgroundColor(Color.BLUE) }, { renderer.esquerda=true }, { renderer.esquerda=false })
+    val btnDir = hold(Button(this).apply{ text="▶"; setBackgroundColor(Color.BLUE) }, { renderer.direita=true }, { renderer.direita=false })
+    val linhaDir = LinearLayout(this).apply{ orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER; addView(btnEsq); addView(btnDir) }
+    
+    val btnConfig = Button(this).apply{ text="⚙"; setBackgroundColor(Color.DKGRAY) }
+    root.addView(btnConfig, FrameLayout.LayoutParams(dp(55),dp(55)).apply{ gravity=Gravity.TOP or Gravity.END; topMargin=dp(48); rightMargin=dp(8) })
+    val seekHud = android.widget.SeekBar(this).apply{ max=100; progress=50 }
+    val swManualCfg = android.widget.Switch(this).apply{ text="Manual ON / Auto OFF"; setTextColor(Color.WHITE) }
+    val btnEditarHud = Button(this).apply{ text="MOVER BOTÕES: LIGAR" }
+    val btnFecharCfg = Button(this).apply{ text="FECHAR" }
+    val painelCfg = LinearLayout(this).apply{ orientation=LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#EE222222")); setPadding(dp(16),dp(16),dp(16),dp(16)); visibility=android.view.View.GONE; addView(TextView(this@MainActivity).apply{ text="CONFIGURAÇÕES"; setTextColor(Color.WHITE); textSize=18f }); addView(TextView(this@MainActivity).apply{ text="Tamanho do HUD"; setTextColor(Color.WHITE) }); addView(seekHud); addView(swManualCfg); addView(btnEditarHud); addView(btnFecharCfg) }
+    root.addView(painelCfg, FrameLayout.LayoutParams(dp(300),-2).apply{ gravity=Gravity.CENTER })
+    btnConfig.setOnClickListener{ painelCfg.visibility = if(painelCfg.visibility==android.view.View.VISIBLE) android.view.View.GONE else android.view.View.VISIBLE }
+    btnFecharCfg.setOnClickListener{ painelCfg.visibility=android.view.View.GONE; editandoHud=false; btnEditarHud.text="MOVER BOTÕES: LIGAR" }
+    seekHud.setOnSeekBarChangeListener(object: android.widget.SeekBar.OnSeekBarChangeListener{ override fun onProgressChanged(s: android.widget.SeekBar?, v: Int, u: Boolean){ val e=0.6f+v/100f; listOf(btnEsq,btnDir,btnAcel,btnFreio).forEach{ it.scaleX=e; it.scaleY=e } } override fun onStartTrackingTouch(s: android.widget.SeekBar?){} override fun onStopTrackingTouch(s: android.widget.SeekBar?){} })
+    btnEditarHud.setOnClickListener{ editandoHud=!editandoHud; btnEditarHud.text=if(editandoHud) "MOVER: DESLIGAR - ARRASTE OS BOTÕES" else "MOVER BOTÕES: LIGAR"; android.widget.Toast.makeText(this, if(editandoHud) "Arraste os botões!" else "Travado!", android.widget.Toast.LENGTH_SHORT).show() }
+    swManualCfg.setOnCheckedChangeListener{ _, ligado -> fisica.automatico=!ligado; btnMais.visibility=if(ligado) android.view.View.VISIBLE else android.view.View.GONE; btnMenos.visibility=if(ligado) android.view.View.VISIBLE else android.view.View.GONE; btnAuto.text=if(ligado) "MANUAL" else "AUTO"; android.widget.Toast.makeText(this, if(ligado) "Câmbio MANUAL" else "Câmbio AUTO", android.widget.Toast.LENGTH_SHORT).show() }
+
+    root.addView(linhaDir, FrameLayout.LayoutParams(-2,-2).apply{ gravity=Gravity.BOTTOM or Gravity.START; bottomMargin=dp(8); leftMargin=dp(8) })
   // mostra pedais junto com o HUD
   val linhaPedais = LinearLayout(this).apply{ orientation=LinearLayout.HORIZONTAL; gravity=Gravity.BOTTOM or Gravity.CENTER; addView(btnFreio); addView(btnAcel) }
   linhaPedais.visibility=View.GONE
