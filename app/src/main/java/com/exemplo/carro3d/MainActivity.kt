@@ -85,8 +85,8 @@ class MainActivity : Activity() {
    val show = if(!fisica.automatico && hud.visibility==View.VISIBLE) View.VISIBLE else View.GONE
    btnMais.visibility=show; btnMenos.visibility=show
   }
-  btnMais.setOnClickListener{ fisica.subirMarcha() }
-  btnMenos.setOnClickListener{ fisica.descerMarcha() }
+  btnMais.setOnClickListener{ fisica.subirMarcha(); renderer.marchaAtual = fisica.marcha }
+  btnMenos.setOnClickListener{ fisica.descerMarcha(); renderer.marchaAtual = fisica.marcha }
   btnIniciar.setOnClickListener{
    renderer.jogando=true
    menu.visibility=View.GONE

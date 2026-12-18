@@ -46,6 +46,8 @@ class CarroRenderer : GLSurfaceView.Renderer {
     private var noChao = true
     private var heading = 0f      // graus
     var velocidade = 0f
+    var marchaAtual = 1
+    var automatico = true
     private val gravidade = -20f
     private var ultimo = 0L
 
