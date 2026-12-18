@@ -164,7 +164,9 @@ class CarroRenderer : GLSurfaceView.Renderer {
         if (acelerar) velocidade += 20f * dt
         if (freio) velocidade -= 32f * dt
         if (!acelerar && !freio) velocidade -= velocidade * 0.8f * dt
-        velocidade = velocidade.coerceIn(-10f, 45f)
+        val maxMs = when(marchaAtual) { 1 -> 10f/3.6f; 2 -> 40f/3.6f; 3 -> 80f/3.6f; 4 -> 120f/3.6f; else -> 160f/3.6f }
+        velocidade = velocidade.coerceIn(-10f, maxMs)
+        if (automatico) { val kmh = velocidade*3.6f; val lim = when(marchaAtual){1->10f;2->40f;3->80f;4->120f;else->160f}; if (kmh >= lim-0.5f && marchaAtual<5) marchaAtual++ }
 
         val esterco = (velocidade / 8f).coerceIn(-1f, 1f)
         if (esquerda) heading += 100f * dt * esterco
