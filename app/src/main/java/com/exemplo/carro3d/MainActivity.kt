@@ -72,6 +72,8 @@ class MainActivity : Activity() {
     seekHud.setOnSeekBarChangeListener(object: android.widget.SeekBar.OnSeekBarChangeListener{ override fun onProgressChanged(s: android.widget.SeekBar?, v: Int, u: Boolean){ val e=0.6f+v/100f; listOf(btnEsq,btnDir,btnAcel,btnFreio).forEach{ it.scaleX=e; it.scaleY=e } } override fun onStartTrackingTouch(s: android.widget.SeekBar?){} override fun onStopTrackingTouch(s: android.widget.SeekBar?){} })
     btnEditarHud.setOnClickListener{ editandoHud=!editandoHud; btnEditarHud.text=if(editandoHud) "MOVER: DESLIGAR - ARRASTE OS BOTÕES" else "MOVER BOTÕES: LIGAR"; android.widget.Toast.makeText(this, if(editandoHud) "Arraste os botões!" else "Travado!", android.widget.Toast.LENGTH_SHORT).show() }
     swManualCfg.setOnCheckedChangeListener{ _, ligado -> fisica.automatico=!ligado; if(!ligado && fisica.velocidade < 5) fisica.marcha=1; btnMais.visibility=if(ligado) android.view.View.VISIBLE else android.view.View.GONE; btnMenos.visibility=if(ligado) android.view.View.VISIBLE else android.view.View.GONE; btnAuto.text=if(ligado) "MANUAL" else "AUTO"; android.widget.Toast.makeText(this, if(ligado) "Câmbio MANUAL" else "Câmbio AUTO", android.widget.Toast.LENGTH_SHORT).show() }
+            renderer.automatico = fisica.automatico
+            renderer.marchaAtual = fisica.marcha
 
     root.addView(linhaDir, FrameLayout.LayoutParams(-2,-2).apply{ gravity=Gravity.BOTTOM or Gravity.START; bottomMargin=dp(8); leftMargin=dp(8) })
   // mostra pedais junto com o HUD
@@ -81,6 +83,8 @@ class MainActivity : Activity() {
   setContentView(root)
   btnAuto.setOnClickListener{
    fisica.automatico=!fisica.automatico
+            renderer.automatico = fisica.automatico
+            renderer.marchaAtual = fisica.marcha
    btnAuto.text=if(fisica.automatico) "AUTO" else "MANUAL"
    val show = if(!fisica.automatico && hud.visibility==View.VISIBLE) View.VISIBLE else View.GONE
    btnMais.visibility=show; btnMenos.visibility=show
