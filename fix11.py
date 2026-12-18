@@ -1,0 +1,10 @@
+import pathlib
+p = pathlib.Path("app/src/main/java/com/exemplo/carro3d/CarroRenderer.kt")
+t = p.read_text()
+t = t.replace("private var velocidade", "var velocidade")
+p.write_text(t)
+p2 = pathlib.Path("app/src/main/java/com/exemplo/carro3d/MainActivity.kt")
+t2 = p2.read_text()
+t2 = t2.replace("fisica.atualizar(renderer.acelerar, 0.1f)", "fisica.atualizar(renderer.acelerar, 0.1f); renderer.velocidade=fisica.velocidade/3.6f")
+p2.write_text(t2)
+print("fix11 ok")

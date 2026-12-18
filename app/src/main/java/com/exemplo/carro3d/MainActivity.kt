@@ -75,7 +75,7 @@ class MainActivity : Activity() {
    Thread{
     while(true){
      Thread.sleep(100)
-     if(hud.visibility==View.VISIBLE) fisica.atualizar(renderer.acelerar, 0.1f)
+     if(hud.visibility==View.VISIBLE) fisica.atualizar(renderer.acelerar, 0.1f); renderer.velocidade=fisica.velocidade/3.6f
      runOnUiThread{
       txtVel.text="${fisica.velocidade.toInt()} km/h"
       txtMarcha.text="${fisica.marcha}a | ${if(fisica.automatico) "AUTO" else "MANUAL"}"
