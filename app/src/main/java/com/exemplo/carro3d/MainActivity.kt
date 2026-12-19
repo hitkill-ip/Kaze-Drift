@@ -34,7 +34,7 @@ class MainActivity : Activity() {
   // MENU - so aparece no inicio
   val btnIniciar = Button(this).apply{ text="INICIAR"; setBackgroundColor(Color.BLUE); setTextColor(Color.WHITE) }
   btnAuto = Button(this).apply{ text="AUTO"; setTextSize(12f) }
-  menu = LinearLayout(this).apply{ orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER; setBackgroundColor(Color.TRANSPARENT)
+  menu = LinearLayout(this).apply{ orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER; setBackgroundResource(R.drawable.kaze_bg)
    addView(TextView(this@MainActivity).apply{ text="CARRO 3D"; setTextColor(Color.WHITE); textSize=32f; gravity=Gravity.CENTER })
    /* addView(btnIniciar) removido */
   }
