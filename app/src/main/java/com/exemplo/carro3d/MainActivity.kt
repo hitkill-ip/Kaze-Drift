@@ -366,8 +366,7 @@ class MainActivity : Activity() {
 
         
         fun ativarArrastar(b: Button, nome: String) {
-            val original = b.getOnTouchListener()
-            var dx = 0f; var dy = 0f
+                        var dx = 0f; var dy = 0f
             b.setOnTouchListener { v, ev ->
                 if (telaHudMovel.visibility == View.VISIBLE) {
                     when (ev.action) {
@@ -385,7 +384,7 @@ class MainActivity : Activity() {
                     }
                 } else {
                     // Modo jogo: devolve o toque pro listener original
-                    original?.onTouch(v, ev) ?: false
+                    false
                 }
             }
         }
