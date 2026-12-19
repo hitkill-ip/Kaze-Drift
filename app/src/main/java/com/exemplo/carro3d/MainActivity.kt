@@ -365,10 +365,33 @@ class MainActivity : Activity() {
         addBotaoRoot(btnAuto, 250, 20)
 
         
-        fun ativarArrastar(b: Button, nome: String) {
-                        var dx = 0f; var dy = 0f
-            b.setOnTouchListener { v, ev ->
-                if (telaHudMovel.visibility == View.VISIBLE) {
+        
+        
+        
+        
+        
+        
+
+        
+        btnFreio.visibility = View.GONE
+        btnAcel.visibility = View.GONE
+        btnEsq.visibility = View.GONE
+        btnDir.visibility = View.GONE
+        btnAuto.visibility = View.GONE
+
+        
+        // Áreas invisíveis para arrastar os botões reais sem alterar o listener original
+        fun criarAreaToque(alvo: Button, nome: String) {
+            val area = View(this).apply {
+                layoutParams = FrameLayout.LayoutParams(dp(90), dp(50)).apply {
+                    val lp = alvo.layoutParams as FrameLayout.LayoutParams
+                    leftMargin = lp.leftMargin
+                    topMargin = lp.topMargin
+                }
+                setBackgroundColor(Color.TRANSPARENT)
+                var dx = 0f; var dy = 0f
+                setOnTouchListener { v, ev ->
+                    if (telaHudMovel.visibility != View.VISIBLE) return@setOnTouchListener false
                     when (ev.action) {
                         android.view.MotionEvent.ACTION_DOWN -> { dx = ev.rawX; dy = ev.rawY; true }
                         android.view.MotionEvent.ACTION_MOVE -> {
@@ -377,29 +400,25 @@ class MainActivity : Activity() {
                             lp.topMargin += (ev.rawY - dy).toInt()
                             dx = ev.rawX; dy = ev.rawY
                             v.layoutParams = lp
-                            salvarPos(nome, v)
+                            val alp = alvo.layoutParams as FrameLayout.LayoutParams
+                            alp.leftMargin = lp.leftMargin
+                            alp.topMargin = lp.topMargin
+                            alvo.layoutParams = alp
+                            salvarPos(nome, alvo)
                             true
                         }
-                        else -> true
+                        else -> false
                     }
-                } else {
-                    // Modo jogo: devolve o toque pro listener original
-                    false
                 }
             }
+            telaHudMovel.addView(area)
         }
-        ativarArrastar(btnFreio, "freio")
-        ativarArrastar(btnAcel, "acel")
-        ativarArrastar(btnEsq, "esq")
-        ativarArrastar(btnDir, "dir")
-        ativarArrastar(btnAuto, "auto")
 
-        
-        btnFreio.visibility = View.GONE
-        btnAcel.visibility = View.GONE
-        btnEsq.visibility = View.GONE
-        btnDir.visibility = View.GONE
-        btnAuto.visibility = View.GONE
+        criarAreaToque(btnFreio, "freio")
+        criarAreaToque(btnAcel, "acel")
+        criarAreaToque(btnEsq, "esq")
+        criarAreaToque(btnDir, "dir")
+        criarAreaToque(btnAuto, "auto")
 
         setContentView(root)
 
