@@ -309,11 +309,7 @@ class MainActivity : Activity() {
 
         
         // ===== TELA DE EDICAO DO HUD =====
-        telaHudMovel = FrameLayout(this).apply {
-            layoutParams = FrameLayout.LayoutParams(-1, -1)
-            setBackgroundColor(Color.BLACK)
-            visibility = View.GONE
-        }
+        
 
         
         
@@ -416,12 +412,6 @@ class MainActivity : Activity() {
             }
             telaHudMovel.addView(b)
         }
-
-        criarCopiaEditor("FREIO", Color.RED, btnFreio, "freio")
-        criarCopiaEditor("ACELERAR", Color.GREEN, btnAcel, "acel")
-        criarCopiaEditor("◄", Color.BLUE, btnEsq, "esq")
-        criarCopiaEditor("►", Color.BLUE, btnDir, "dir")
-        criarCopiaEditor("AUTO", Color.DKGRAY, btnAuto, "auto")
         telaHudMovel.addView(btnSalvar)
         telaHudMovel.addView(btnReset)
         telaHudMovel.addView(btnFecharHud)
@@ -442,6 +432,13 @@ class MainActivity : Activity() {
         addBotaoRoot(btnEsq, 20, 400)
         addBotaoRoot(btnDir, 120, 400)
         addBotaoRoot(btnAuto, 250, 20)
+
+
+        criarCopiaEditor("FREIO", Color.RED, btnFreio, "freio")
+        criarCopiaEditor("ACELERAR", Color.GREEN, btnAcel, "acel")
+        criarCopiaEditor("◄", Color.BLUE, btnEsq, "esq")
+        criarCopiaEditor("►", Color.BLUE, btnDir, "dir")
+        criarCopiaEditor("AUTO", Color.DKGRAY, btnAuto, "auto")
 
         
                                                 
