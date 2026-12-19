@@ -141,6 +141,11 @@ class MainActivity : Activity() {
                 btnEsq.visibility = View.VISIBLE
                 btnDir.visibility = View.VISIBLE
                 btnAuto.visibility = View.VISIBLE
+                btnFreio.visibility = View.VISIBLE
+                btnAcel.visibility = View.VISIBLE
+                btnEsq.visibility = View.VISIBLE
+                btnDir.visibility = View.VISIBLE
+                btnAuto.visibility = View.VISIBLE
                 aplicarPos("freio", btnFreio); aplicarPos("acel", btnAcel)
                 aplicarPos("esq", btnEsq); aplicarPos("dir", btnDir); aplicarPos("auto", btnAuto)
                 hud.visibility = View.VISIBLE
@@ -225,17 +230,11 @@ class MainActivity : Activity() {
             setOnClickListener {
                 telaCfg.visibility = View.GONE
                 telaHudMovel.visibility = View.VISIBLE
-                btnFreio.visibility = View.GONE
-                btnAcel.visibility = View.GONE
-                btnEsq.visibility = View.GONE
-                btnDir.visibility = View.GONE
-                btnAuto.visibility = View.GONE
                 btnFreio.visibility = View.VISIBLE
                 btnAcel.visibility = View.VISIBLE
                 btnEsq.visibility = View.VISIBLE
                 btnDir.visibility = View.VISIBLE
                 btnAuto.visibility = View.VISIBLE
-                listOf(btnFreio, btnAcel, btnEsq, btnDir, btnAuto).forEach { it.bringToFront() }
                 listOf(btnFreio, btnAcel, btnEsq, btnDir, btnAuto).forEach { it.bringToFront() }
             }
         }
@@ -259,24 +258,12 @@ class MainActivity : Activity() {
         })
         telaCfg.addView(layoutCfgFull)
 
-        telaHudMovel.addView(criarBotaoMovel("FREIO", Color.RED))
-        telaHudMovel.addView(criarBotaoMovel("ACELERAR", Color.GREEN))
-        telaHudMovel.addView(criarBotaoMovel("◄", Color.BLUE))
-        telaHudMovel.addView(criarBotaoMovel("►", Color.BLUE))
-        telaHudMovel.addView(criarBotaoMovel("AUTO", Color.DKGRAY))
-
+                                        
         // Botão fechar dentro da tela preta (fixo no topo)
         val btnFecharTopo = Button(this).apply {
             text = "VOLTAR"
             setOnClickListener {
                 telaHudMovel.visibility = View.GONE
-                if (renderer.jogando) {
-                    btnFreio.visibility = View.VISIBLE
-                    btnAcel.visibility = View.VISIBLE
-                    btnEsq.visibility = View.VISIBLE
-                    btnDir.visibility = View.VISIBLE
-                    btnAuto.visibility = View.VISIBLE
-                }
                 if (!renderer.jogando) {
                     btnFreio.visibility = View.GONE
                     btnAcel.visibility = View.GONE
@@ -346,13 +333,6 @@ class MainActivity : Activity() {
             }
             setOnClickListener {
                 telaHudMovel.visibility = View.GONE
-                if (renderer.jogando) {
-                    btnFreio.visibility = View.VISIBLE
-                    btnAcel.visibility = View.VISIBLE
-                    btnEsq.visibility = View.VISIBLE
-                    btnDir.visibility = View.VISIBLE
-                    btnAuto.visibility = View.VISIBLE
-                }
                 if (!renderer.jogando) {
                     btnFreio.visibility = View.GONE
                     btnAcel.visibility = View.GONE
@@ -362,47 +342,6 @@ class MainActivity : Activity() {
                 }
             }
         }
-        
-        // Botões visuais para edição (arrastam os botões reais)
-        fun criarCopiaEditor(texto: String, cor: Int, alvo: Button, nome: String) {
-            val b = Button(this).apply {
-                this.text = texto
-                setBackgroundColor(cor)
-                setTextColor(Color.WHITE)
-                val alp = alvo.layoutParams as FrameLayout.LayoutParams
-                layoutParams = FrameLayout.LayoutParams(alp.width, alp.height).apply {
-                    leftMargin = alp.leftMargin
-                    topMargin = alp.topMargin
-                }
-                var dx = 0f; var dy = 0f
-                setOnTouchListener { v, ev ->
-                    when (ev.action) {
-                        android.view.MotionEvent.ACTION_DOWN -> { dx = ev.rawX; dy = ev.rawY; true }
-                        android.view.MotionEvent.ACTION_MOVE -> {
-                            val lp = v.layoutParams as FrameLayout.LayoutParams
-                            lp.leftMargin += (ev.rawX - dx).toInt()
-                            lp.topMargin += (ev.rawY - dy).toInt()
-                            dx = ev.rawX; dy = ev.rawY
-                            v.layoutParams = lp
-                            val alp2 = alvo.layoutParams as FrameLayout.LayoutParams
-                            alp2.leftMargin = lp.leftMargin
-                            alp2.topMargin = lp.topMargin
-                            alvo.layoutParams = alp2
-                            salvarPos(nome, alvo)
-                            true
-                        }
-                        else -> false
-                    }
-                }
-            }
-            telaHudMovel.addView(b)
-        }
-
-        criarCopiaEditor("FREIO", Color.RED, btnFreio, "freio")
-        criarCopiaEditor("ACELERAR", Color.GREEN, btnAcel, "acel")
-        criarCopiaEditor("◄", Color.BLUE, btnEsq, "esq")
-        criarCopiaEditor("►", Color.BLUE, btnDir, "dir")
-        criarCopiaEditor("AUTO", Color.DKGRAY, btnAuto, "auto")
         telaHudMovel.addView(btnSalvar)
         telaHudMovel.addView(btnReset)
         telaHudMovel.addView(btnFecharHud)
@@ -425,13 +364,7 @@ class MainActivity : Activity() {
         addBotaoRoot(btnAuto, 250, 20)
 
         
-        
-        
-        
-        
-        
-        
-
+                                                
         
         btnFreio.visibility = View.GONE
         btnAcel.visibility = View.GONE
@@ -439,10 +372,6 @@ class MainActivity : Activity() {
         btnDir.visibility = View.GONE
         btnAuto.visibility = View.GONE
 
-        
-        // Áreas invisíveis para arrastar os botões reais sem alterar o listener original
-        
-                                        
         setContentView(root)
 
   btnAuto.setOnClickListener{
