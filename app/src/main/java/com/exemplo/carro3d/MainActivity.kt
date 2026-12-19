@@ -219,10 +219,6 @@ class MainActivity : Activity() {
             }
         }
 
-        val btnFecharHud = Button(this).apply {
-            text = "FECHAR HUD"
-            setOnClickListener { telaHudMovel.visibility = View.GONE }
-        }
 
         val layoutCfgFull = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
