@@ -136,6 +136,11 @@ class MainActivity : Activity() {
                 menu.visibility = View.GONE
                 menuTopo.visibility = View.GONE
                 
+                btnFreio.visibility = View.VISIBLE
+                btnAcel.visibility = View.VISIBLE
+                btnEsq.visibility = View.VISIBLE
+                btnDir.visibility = View.VISIBLE
+                btnAuto.visibility = View.VISIBLE
                 aplicarPos("freio", btnFreio); aplicarPos("acel", btnAcel)
                 aplicarPos("esq", btnEsq); aplicarPos("dir", btnDir); aplicarPos("auto", btnAuto)
                 hud.visibility = View.VISIBLE
@@ -220,6 +225,13 @@ class MainActivity : Activity() {
             setOnClickListener {
                 telaCfg.visibility = View.GONE
                 telaHudMovel.visibility = View.VISIBLE
+                btnFreio.visibility = View.VISIBLE
+                btnAcel.visibility = View.VISIBLE
+                btnEsq.visibility = View.VISIBLE
+                btnDir.visibility = View.VISIBLE
+                btnAuto.visibility = View.VISIBLE
+                listOf(btnFreio, btnAcel, btnEsq, btnDir, btnAuto).forEach { it.bringToFront() }
+                listOf(btnFreio, btnAcel, btnEsq, btnDir, btnAuto).forEach { it.bringToFront() }
             }
         }
 
@@ -251,7 +263,16 @@ class MainActivity : Activity() {
         // Botão fechar dentro da tela preta (fixo no topo)
         val btnFecharTopo = Button(this).apply {
             text = "VOLTAR"
-            setOnClickListener { telaHudMovel.visibility = View.GONE }
+            setOnClickListener {
+                telaHudMovel.visibility = View.GONE
+                if (!renderer.jogando) {
+                    btnFreio.visibility = View.GONE
+                    btnAcel.visibility = View.GONE
+                    btnEsq.visibility = View.GONE
+                    btnDir.visibility = View.GONE
+                    btnAuto.visibility = View.GONE
+                }
+            }
             layoutParams = FrameLayout.LayoutParams(dp(90), dp(50)).apply {
                 gravity = Gravity.TOP or Gravity.END
                 rightMargin = dp(10); topMargin = dp(10)
@@ -271,38 +292,12 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
 
-        fun criarBotaoEditor(texto: String, cor: Int, alvo: Button, nome: String): Button {
-            val b = Button(this).apply {
-                this.text = texto
-                setBackgroundColor(cor)
-                setTextColor(Color.WHITE)
-                layoutParams = FrameLayout.LayoutParams(dp(90), dp(50)).apply {
-                    leftMargin = dp(20); topMargin = dp(100)
-                }
-                var dx = 0f; var dy = 0f
-                setOnTouchListener { v, ev ->
-                    when (ev.action) {
-                        android.view.MotionEvent.ACTION_DOWN -> { dx = ev.rawX; dy = ev.rawY; false }
-                        android.view.MotionEvent.ACTION_MOVE -> {
-                            val dX = ev.rawX - dx; val dY = ev.rawY - dy
-                            val alp = alvo.layoutParams as FrameLayout.LayoutParams; alp.leftMargin += dX.toInt(); alp.topMargin += dY.toInt(); alvo.layoutParams = alp
-                            dx = ev.rawX; dy = ev.rawY
-                            val vlp = v.layoutParams as FrameLayout.LayoutParams; vlp.leftMargin += dX.toInt(); vlp.topMargin += dY.toInt(); v.layoutParams = vlp
-                            salvarPos(nome, alvo)
-                            true
-                        }
-                        else -> false
-                    }
-                }
-            }
-            return b
-        }
-
-        telaHudMovel.addView(criarBotaoEditor("FREIO", Color.RED, btnFreio, "freio"))
-        telaHudMovel.addView(criarBotaoEditor("ACELERAR", Color.GREEN, btnAcel, "acel"))
-        telaHudMovel.addView(criarBotaoEditor("◄", Color.BLUE, btnEsq, "esq"))
-        telaHudMovel.addView(criarBotaoEditor("►", Color.BLUE, btnDir, "dir"))
-        telaHudMovel.addView(criarBotaoEditor("AUTO", Color.DKGRAY, btnAuto, "auto"))
+        
+        
+        
+        
+        
+        
 
         val btnSalvar = Button(this).apply {
             text = "SALVAR"
@@ -337,7 +332,16 @@ class MainActivity : Activity() {
                 gravity = Gravity.TOP or Gravity.END
                 rightMargin = dp(10); topMargin = dp(10)
             }
-            setOnClickListener { telaHudMovel.visibility = View.GONE }
+            setOnClickListener {
+                telaHudMovel.visibility = View.GONE
+                if (!renderer.jogando) {
+                    btnFreio.visibility = View.GONE
+                    btnAcel.visibility = View.GONE
+                    btnEsq.visibility = View.GONE
+                    btnDir.visibility = View.GONE
+                    btnAuto.visibility = View.GONE
+                }
+            }
         }
         telaHudMovel.addView(btnSalvar)
         telaHudMovel.addView(btnReset)
@@ -359,6 +363,39 @@ class MainActivity : Activity() {
         addBotaoRoot(btnEsq, 20, 400)
         addBotaoRoot(btnDir, 120, 400)
         addBotaoRoot(btnAuto, 250, 20)
+
+        
+        fun ativarArrastar(b: Button, nome: String) {
+            var dx = 0f; var dy = 0f
+            b.setOnTouchListener { v, ev ->
+                if (telaHudMovel.visibility != View.VISIBLE) return@setOnTouchListener false
+                when (ev.action) {
+                    android.view.MotionEvent.ACTION_DOWN -> { dx = ev.rawX; dy = ev.rawY; false }
+                    android.view.MotionEvent.ACTION_MOVE -> {
+                        val lp = v.layoutParams as FrameLayout.LayoutParams
+                        lp.leftMargin += (ev.rawX - dx).toInt()
+                        lp.topMargin += (ev.rawY - dy).toInt()
+                        dx = ev.rawX; dy = ev.rawY
+                        v.layoutParams = lp
+                        salvarPos(nome, v)
+                        true
+                    }
+                    else -> false
+                }
+            }
+        }
+        ativarArrastar(btnFreio, "freio")
+        ativarArrastar(btnAcel, "acel")
+        ativarArrastar(btnEsq, "esq")
+        ativarArrastar(btnDir, "dir")
+        ativarArrastar(btnAuto, "auto")
+
+        
+        btnFreio.visibility = View.GONE
+        btnAcel.visibility = View.GONE
+        btnEsq.visibility = View.GONE
+        btnDir.visibility = View.GONE
+        btnAuto.visibility = View.GONE
 
         setContentView(root)
 
