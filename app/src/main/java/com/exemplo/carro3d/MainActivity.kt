@@ -366,21 +366,26 @@ class MainActivity : Activity() {
 
         
         fun ativarArrastar(b: Button, nome: String) {
+            val original = b.getOnTouchListener()
             var dx = 0f; var dy = 0f
             b.setOnTouchListener { v, ev ->
-                if (telaHudMovel.visibility != View.VISIBLE) return@setOnTouchListener false
-                when (ev.action) {
-                    android.view.MotionEvent.ACTION_DOWN -> { dx = ev.rawX; dy = ev.rawY; false }
-                    android.view.MotionEvent.ACTION_MOVE -> {
-                        val lp = v.layoutParams as FrameLayout.LayoutParams
-                        lp.leftMargin += (ev.rawX - dx).toInt()
-                        lp.topMargin += (ev.rawY - dy).toInt()
-                        dx = ev.rawX; dy = ev.rawY
-                        v.layoutParams = lp
-                        salvarPos(nome, v)
-                        true
+                if (telaHudMovel.visibility == View.VISIBLE) {
+                    when (ev.action) {
+                        android.view.MotionEvent.ACTION_DOWN -> { dx = ev.rawX; dy = ev.rawY; true }
+                        android.view.MotionEvent.ACTION_MOVE -> {
+                            val lp = v.layoutParams as FrameLayout.LayoutParams
+                            lp.leftMargin += (ev.rawX - dx).toInt()
+                            lp.topMargin += (ev.rawY - dy).toInt()
+                            dx = ev.rawX; dy = ev.rawY
+                            v.layoutParams = lp
+                            salvarPos(nome, v)
+                            true
+                        }
+                        else -> true
                     }
-                    else -> false
+                } else {
+                    // Modo jogo: devolve o toque pro listener original
+                    original?.onTouch(v, ev) ?: false
                 }
             }
         }
