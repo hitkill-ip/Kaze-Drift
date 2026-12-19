@@ -230,6 +230,12 @@ class MainActivity : Activity() {
             setOnClickListener {
                 telaCfg.visibility = View.GONE
                 telaHudMovel.visibility = View.VISIBLE
+                telaHudMovel.bringToFront()
+                btnFreio.visibility = View.GONE
+                btnAcel.visibility = View.GONE
+                btnEsq.visibility = View.GONE
+                btnDir.visibility = View.GONE
+                btnAuto.visibility = View.GONE
                 btnFreio.visibility = View.GONE
                 btnAcel.visibility = View.GONE
                 btnEsq.visibility = View.GONE
@@ -384,10 +390,10 @@ class MainActivity : Activity() {
                 this.text = texto
                 setBackgroundColor(cor)
                 setTextColor(Color.WHITE)
-                val alp = alvo.layoutParams as FrameLayout.LayoutParams
-                layoutParams = FrameLayout.LayoutParams(alp.width, alp.height).apply {
-                    leftMargin = alp.leftMargin
-                    topMargin = alp.topMargin
+                val alp = (alvo.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(dp(90), dp(50))
+                layoutParams = FrameLayout.LayoutParams(dp(90), dp(50)).apply {
+                    leftMargin = if (alp.leftMargin > 0) alp.leftMargin else dp(20)
+                    topMargin = if (alp.topMargin > 0) alp.topMargin else dp(200)
                 }
                 var dx = 0f; var dy = 0f
                 setOnTouchListener { v, ev ->
@@ -411,6 +417,7 @@ class MainActivity : Activity() {
                 }
             }
             telaHudMovel.addView(b)
+            b.bringToFront()
         }
         telaHudMovel.addView(btnSalvar)
         telaHudMovel.addView(btnReset)
