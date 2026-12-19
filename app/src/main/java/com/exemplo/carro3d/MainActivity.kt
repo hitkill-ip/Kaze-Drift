@@ -27,6 +27,7 @@ class MainActivity : Activity() {
   renderer = CarroRenderer()
   val gl = GLSurfaceView(this).apply{ setEGLContextClientVersion(2); setRenderer(renderer) }
   val root = FrameLayout(this)
+        root.setBackgroundResource(R.drawable.kaze_bg)
   root.addView(gl)
   // MENU - so aparece no inicio
   val btnIniciar = Button(this).apply{ text="INICIAR"; setBackgroundColor(Color.BLUE); setTextColor(Color.WHITE) }
