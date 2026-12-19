@@ -1,3 +1,6 @@
+import android.widget.FrameLayout
+import android.widget.Button
+import android.widget.LinearLayout
 package com.exemplo.carro3d
 import android.app.Activity
 import android.opengl.GLSurfaceView
@@ -30,7 +33,7 @@ class MainActivity : Activity() {
   btnAuto = Button(this).apply{ text="AUTO"; setTextSize(12f) }
   menu = LinearLayout(this).apply{ orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER; setBackgroundColor(Color.parseColor("#CC000000"))
    addView(TextView(this@MainActivity).apply{ text="CARRO 3D"; setTextColor(Color.WHITE); textSize=32f; gravity=Gravity.CENTER })
-   addView(btnIniciar)
+   /* addView(btnIniciar) removido */
   }
   root.addView(menu, FrameLayout.LayoutParams(-1,-1))
   // Botao AUTO/MANUAL no cantinho, sempre visivel
@@ -80,7 +83,62 @@ class MainActivity : Activity() {
   val linhaPedais = LinearLayout(this).apply{ orientation=LinearLayout.HORIZONTAL; gravity=Gravity.BOTTOM or Gravity.CENTER; addView(btnFreio); addView(btnAcel) }
   linhaPedais.visibility=View.GONE
   root.addView(linhaPedais, FrameLayout.LayoutParams(-1,-2).apply{ gravity=Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; bottomMargin=dp(16) })
-  setContentView(root)
+  
+        // --- BOTÕES DO CANTO SUPERIOR ESQUERDO ---
+        val menuTopo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.START
+            )
+            setPadding(dp(8), dp(8), 0, 0)
+        }
+
+        val btnJogar = Button(this).apply {
+            text = "JOGAR"
+            setOnClickListener {
+                // mesma ação do antigo btnIniciar
+                renderer.jogando = true
+                menu.visibility = View.GONE
+                hud.visibility = View.VISIBLE
+                linhaPedais.visibility = View.VISIBLE
+                if (!fisica.automatico) {
+                    btnMais.visibility = View.VISIBLE
+                    btnMenos.visibility = View.VISIBLE
+                }
+                som.iniciar()
+                Thread {
+                    while (true) {
+                        Thread.sleep(100)
+                        if (hud.visibility == View.VISIBLE)
+                            runOnUiThread {
+                                txtVel.text = "${(renderer.velocidade * 3.6f).toInt()} km/h"
+                                txtMarcha.text = "${fisica.marcha}a | " + if (fisica.automatico) "AUTO" else "MANUAL"
+                            }
+                    }
+                }.start()
+            }
+        }
+
+        val btnConfig = Button(this).apply {
+            text = "CONFIGURAÇÃO"
+            setOnClickListener { /* sem ação por enquanto */ }
+        }
+
+        val btnSair = Button(this).apply {
+            text = "SAIR"
+            setOnClickListener { finishAffinity() }
+        }
+
+        menuTopo.addView(btnJogar)
+        menuTopo.addView(btnConfig)
+        menuTopo.addView(btnSair)
+        root.addView(menuTopo)
+        // -----------------------------------------
+
+        setContentView(root)
+
   btnAuto.setOnClickListener{
    fisica.automatico=!fisica.automatico
             renderer.automatico = fisica.automatico
