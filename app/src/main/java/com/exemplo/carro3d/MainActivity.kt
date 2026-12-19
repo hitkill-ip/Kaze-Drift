@@ -34,7 +34,7 @@ class MainActivity : Activity() {
   // MENU - so aparece no inicio
   val btnIniciar = Button(this).apply{ text="INICIAR"; setBackgroundColor(Color.BLUE); setTextColor(Color.WHITE) }
   btnAuto = Button(this).apply{ text="AUTO"; setTextSize(12f) }
-  menu = LinearLayout(this).apply{ orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER; setBackgroundColor(Color.parseColor("#CC000000"))
+  menu = LinearLayout(this).apply{ orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER; setBackgroundColor(Color.TRANSPARENT)
    addView(TextView(this@MainActivity).apply{ text="CARRO 3D"; setTextColor(Color.WHITE); textSize=32f; gravity=Gravity.CENTER })
    /* addView(btnIniciar) removido */
   }
@@ -81,7 +81,8 @@ class MainActivity : Activity() {
             renderer.automatico = fisica.automatico
             renderer.marchaAtual = fisica.marcha
 
-    root.addView(linhaDir, FrameLayout.LayoutParams(-2,-2).apply{ gravity=Gravity.BOTTOM or Gravity.START; bottomMargin=dp(8); leftMargin=dp(8) })
+    linhaDir.visibility = View.GONE
+        root.addView(linhaDir, FrameLayout.LayoutParams(-2,-2).apply{ gravity=Gravity.BOTTOM or Gravity.START; bottomMargin=dp(8); leftMargin=dp(8) })
   // mostra pedais junto com o HUD
   val linhaPedais = LinearLayout(this).apply{ orientation=LinearLayout.HORIZONTAL; gravity=Gravity.BOTTOM or Gravity.CENTER; addView(btnFreio); addView(btnAcel) }
   linhaPedais.visibility=View.GONE
@@ -104,6 +105,8 @@ class MainActivity : Activity() {
                 // mesma ação do antigo btnIniciar
                 renderer.jogando = true
                 menu.visibility = View.GONE
+                menuTopo.visibility = View.GONE
+                linhaDir.visibility = View.VISIBLE
                 hud.visibility = View.VISIBLE
                 linhaPedais.visibility = View.VISIBLE
                 if (!fisica.automatico) {
