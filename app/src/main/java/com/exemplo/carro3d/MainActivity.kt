@@ -13,6 +13,34 @@ import android.graphics.Color
 
 
 class MainActivity : Activity() {
+
+    fun prefs() = getSharedPreferences("hud_pos", MODE_PRIVATE)
+
+    fun salvarPos(nome: String, v: View) {
+        prefs().edit().putFloat("tx_$nome", v.translationX)
+            .putFloat("ty_$nome", v.translationY).apply()
+    }
+
+    fun aplicarPos(nome: String, v: View) {
+        v.translationX = prefs().getFloat("tx_$nome", 0f)
+        v.translationY = prefs().getFloat("ty_$nome", 0f)
+    }
+
+    fun resetarPos() {
+        prefs().edit().clear().apply()
+        for ((n, v) in listOf(
+            "freio" to btnFreio, "acel" to btnAcel,
+            "esq" to btnEsq, "dir" to btnDir, "auto" to btnAuto
+        )) {
+            v.translationX = 0f; v.translationY = 0f
+        }
+    }
+
+
+    lateinit var btnFreio: Button
+    lateinit var btnAcel: Button
+    lateinit var btnEsq: Button
+    lateinit var btnDir: Button
     lateinit var telaCfg: FrameLayout
     lateinit var telaHudMovel: FrameLayout
  var fisica = CarroFisica()
@@ -60,11 +88,11 @@ class MainActivity : Activity() {
     true }
    return b
   }
-  val btnAcel = hold(Button(this).apply{ text="ACELERAR"; setBackgroundColor(Color.GREEN) }, { renderer.acelerar=true }, { renderer.acelerar=false })
-  val btnFreio = hold(Button(this).apply{ text="FREIO"; setBackgroundColor(Color.RED); setTextColor(Color.WHITE) }, { renderer.freio=true }, { renderer.freio=false })
+  btnAcel = hold(Button(this).apply{ text="ACELERAR"; setBackgroundColor(Color.GREEN) }, { renderer.acelerar=true }, { renderer.acelerar=false })
+  btnFreio = hold(Button(this).apply{ text="FREIO"; setBackgroundColor(Color.RED); setTextColor(Color.WHITE) }, { renderer.freio=true }, { renderer.freio=false })
 
-    val btnEsq = hold(Button(this).apply{ text="◀"; setBackgroundColor(Color.BLUE) }, { renderer.esquerda=true }, { renderer.esquerda=false })
-    val btnDir = hold(Button(this).apply{ text="▶"; setBackgroundColor(Color.BLUE) }, { renderer.direita=true }, { renderer.direita=false })
+    btnEsq = hold(Button(this).apply{ text="◀"; setBackgroundColor(Color.BLUE) }, { renderer.esquerda=true }, { renderer.esquerda=false })
+    btnDir = hold(Button(this).apply{ text="▶"; setBackgroundColor(Color.BLUE) }, { renderer.direita=true }, { renderer.direita=false })
     val linhaDir = LinearLayout(this).apply{ orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER; addView(btnEsq); addView(btnDir) }
     
     val btnConfig = Button(this).apply{ text=""; visibility=View.GONE }
@@ -109,6 +137,8 @@ class MainActivity : Activity() {
                 menu.visibility = View.GONE
                 menuTopo.visibility = View.GONE
                 linhaDir.visibility = View.VISIBLE
+                aplicarPos("freio", btnFreio); aplicarPos("acel", btnAcel)
+                aplicarPos("esq", btnEsq); aplicarPos("dir", btnDir); aplicarPos("auto", btnAuto)
                 hud.visibility = View.VISIBLE
                 linhaPedais.visibility = View.VISIBLE
                 if (!fisica.automatico) {
@@ -159,113 +189,39 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
 
-        fun criarBotaoMovel(texto: String, cor: Int): Button {
-            val b = Button(this).apply {
-                this.text = texto
-                setBackgroundColor(cor)
-                setTextColor(Color.WHITE)
-                layoutParams = FrameLayout.LayoutParams(dp(90), dp(50)).apply {
-                    leftMargin = dp(20); topMargin = dp(100)
-                }
-                var dx = 0f; var dy = 0f
-                setOnTouchListener { v, ev ->
-                    when (ev.action) {
-                        android.view.MotionEvent.ACTION_DOWN -> { dx = ev.rawX; dy = ev.rawY; false }
-                        android.view.MotionEvent.ACTION_MOVE -> {
-                            val lp = v.layoutParams as FrameLayout.LayoutParams
-                            lp.leftMargin += (ev.rawX - dx).toInt()
-                            lp.topMargin += (ev.rawY - dy).toInt()
-                            dx = ev.rawX; dy = ev.rawY
-                            v.layoutParams = lp
-                            true
-                        }
-                        else -> false
-                    }
-                }
-            }
-            return b
-        }
-
-        val btnHudJogo = Button(this).apply {
-            text = "HUD do jogo"
-            setOnClickListener {
-                telaCfg.visibility = View.GONE
-                telaHudMovel.visibility = View.VISIBLE
-            }
-        }
-
-        val btnFecharHud = Button(this).apply {
-            text = "FECHAR HUD"
-            setOnClickListener { telaHudMovel.visibility = View.GONE }
-        }
-
-        val layoutCfgFull = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            layoutParams = FrameLayout.LayoutParams(-1, -1)
-        }
-        layoutCfgFull.addView(TextView(this).apply {
-            text = "CONFIGURAÇÕES"
+        
+    fun criarBotaoEditor(texto: String, cor: Int, alvo: Button, nome: String): Button {
+        val b = Button(this).apply {
+            this.text = texto
+            setBackgroundColor(cor)
             setTextColor(Color.WHITE)
-            textSize = 24f
-            gravity = Gravity.CENTER
-        })
-        layoutCfgFull.addView(btnHudJogo)
-        layoutCfgFull.addView(Button(this).apply {
-            text = "FECHAR"
-            setOnClickListener { telaCfg.visibility = View.GONE }
-        })
-        telaCfg.addView(layoutCfgFull)
-
-        telaHudMovel.addView(criarBotaoMovel("FREIO", Color.RED))
-        telaHudMovel.addView(criarBotaoMovel("ACELERAR", Color.GREEN))
-        telaHudMovel.addView(criarBotaoMovel("◄", Color.BLUE))
-        telaHudMovel.addView(criarBotaoMovel("►", Color.BLUE))
-        telaHudMovel.addView(criarBotaoMovel("AUTO", Color.DKGRAY))
-
-        // Botão fechar dentro da tela preta (fixo no topo)
-        val btnFecharTopo = Button(this).apply {
-            text = "VOLTAR"
-            setOnClickListener { telaHudMovel.visibility = View.GONE }
             layoutParams = FrameLayout.LayoutParams(dp(90), dp(50)).apply {
-                gravity = Gravity.TOP or Gravity.END
-                rightMargin = dp(10); topMargin = dp(10)
+                leftMargin = dp(20); topMargin = dp(100)
+            }
+            var dx = 0f; var dy = 0f
+            setOnTouchListener { v, ev ->
+                when (ev.action) {
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        dx = ev.rawX; dy = ev.rawY; false
+                    }
+                    android.view.MotionEvent.ACTION_MOVE -> {
+                        val deltaX = ev.rawX - dx
+                        val deltaY = ev.rawY - dy
+                        alvo.translationX += deltaX
+                        alvo.translationY += deltaY
+                        dx = ev.rawX; dy = ev.rawY
+                        v.translationX += deltaX
+                        v.translationY += deltaY
+                        salvarPos(nome, alvo)
+                        true
+                    }
+                    else -> false
+                }
             }
         }
-        telaHudMovel.addView(btnFecharTopo)
-
-        root.addView(telaCfg)
-        root.addView(telaHudMovel)
-        // ============================================
-
-        setContentView(root)
-
-  btnAuto.setOnClickListener{
-   fisica.automatico=!fisica.automatico
-            renderer.automatico = fisica.automatico
-            renderer.marchaAtual = fisica.marcha
-   btnAuto.text=if(fisica.automatico) "AUTO" else "MANUAL"
-   val show = if(!fisica.automatico && hud.visibility==View.VISIBLE) View.VISIBLE else View.GONE
-   btnMais.visibility=show; btnMenos.visibility=show
-  }
-  btnMais.setOnClickListener{ if (renderer.marchaAtual < 5) renderer.marchaAtual++; fisica.marcha = renderer.marchaAtual }
-  btnMenos.setOnClickListener{ if (renderer.marchaAtual > 1) renderer.marchaAtual--; fisica.marcha = renderer.marchaAtual }
-  btnIniciar.setOnClickListener{
-   renderer.jogando=true
-   menu.visibility=View.GONE
-   hud.visibility=View.VISIBLE
-   linhaPedais.visibility=View.VISIBLE
-   if(!fisica.automatico){ btnMais.visibility=View.VISIBLE; btnMenos.visibility=View.VISIBLE }
-   som.iniciar()
-   Thread{
-    while(true){
-     Thread.sleep(100)
-     if(hud.visibility==View.VISIBLE) // fisica desligada - renderer é a fisica real
-     runOnUiThread{
-      txtVel.text = "${(renderer.velocidade * 3.6f).toInt()} km/h"
-      txtMarcha.text = "${fisica.marcha}a | " + if (fisica.automatico) "AUTO" else "MANUAL"
-     }
+        return b
     }
+
    }.start()
   }
  }
