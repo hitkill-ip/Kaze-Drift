@@ -16,19 +16,23 @@ class MainActivity : Activity() {
 
     fun prefs() = getSharedPreferences("hud_pos", MODE_PRIVATE)
     fun salvarPos(nome: String, v: View) {
-        prefs().edit().putFloat("tx_$nome", v.translationX)
-            .putFloat("ty_$nome", v.translationY).apply()
+        val lp = v.layoutParams as FrameLayout.LayoutParams
+        prefs().edit().putInt("x_$nome", lp.leftMargin)
+            .putInt("y_$nome", lp.topMargin).apply()
     }
     fun aplicarPos(nome: String, v: View) {
-        v.translationX = prefs().getFloat("tx_$nome", 0f)
-        v.translationY = prefs().getFloat("ty_$nome", 0f)
+        val lp = v.layoutParams as FrameLayout.LayoutParams
+        lp.leftMargin = prefs().getInt("x_$nome", lp.leftMargin)
+        lp.topMargin = prefs().getInt("y_$nome", lp.topMargin)
+        v.layoutParams = lp
     }
     fun resetarPos() {
         prefs().edit().clear().apply()
         for ((n, v) in listOf(
             "freio" to btnFreio, "acel" to btnAcel,
             "esq" to btnEsq, "dir" to btnDir, "auto" to btnAuto
-        )) { v.translationX = 0f; v.translationY = 0f }
+        )) { val lp = v.layoutParams as FrameLayout.LayoutParams
+            lp.leftMargin = dp(20); lp.topMargin = dp(300); v.layoutParams = lp }
     }
 
 
@@ -88,7 +92,7 @@ class MainActivity : Activity() {
 
     btnEsq = hold(Button(this).apply{ text="◀"; setBackgroundColor(Color.BLUE) }, { renderer.esquerda=true }, { renderer.esquerda=false })
     btnDir = hold(Button(this).apply{ text="▶"; setBackgroundColor(Color.BLUE) }, { renderer.direita=true }, { renderer.direita=false })
-    val linhaDir = LinearLayout(this).apply{ orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER; addView(btnEsq); addView(btnDir) }
+    // linhaDir removido
     
     val btnConfig = Button(this).apply{ text=""; visibility=View.GONE }
     // btnConfig (engrenagem) removido
@@ -106,12 +110,12 @@ class MainActivity : Activity() {
             renderer.automatico = fisica.automatico
             renderer.marchaAtual = fisica.marcha
 
-    linhaDir.visibility = View.GONE
-        root.addView(linhaDir, FrameLayout.LayoutParams(-2,-2).apply{ gravity=Gravity.BOTTOM or Gravity.START; bottomMargin=dp(8); leftMargin=dp(8) })
+    
+        
   // mostra pedais junto com o HUD
-  val linhaPedais = LinearLayout(this).apply{ orientation=LinearLayout.HORIZONTAL; gravity=Gravity.BOTTOM or Gravity.CENTER; addView(btnFreio); addView(btnAcel) }
-  linhaPedais.visibility=View.GONE
-  root.addView(linhaPedais, FrameLayout.LayoutParams(-1,-2).apply{ gravity=Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; bottomMargin=dp(16) })
+  // linhaPedais removido
+  
+  
   
         // --- BOTÕES DO CANTO SUPERIOR ESQUERDO ---
         val menuTopo = LinearLayout(this).apply {
@@ -131,11 +135,11 @@ class MainActivity : Activity() {
                 renderer.jogando = true
                 menu.visibility = View.GONE
                 menuTopo.visibility = View.GONE
-                linhaDir.visibility = View.VISIBLE
+                
                 aplicarPos("freio", btnFreio); aplicarPos("acel", btnAcel)
                 aplicarPos("esq", btnEsq); aplicarPos("dir", btnDir); aplicarPos("auto", btnAuto)
                 hud.visibility = View.VISIBLE
-                linhaPedais.visibility = View.VISIBLE
+                
                 if (!fisica.automatico) {
                     btnMais.visibility = View.VISIBLE
                     btnMenos.visibility = View.VISIBLE
@@ -281,9 +285,9 @@ class MainActivity : Activity() {
                         android.view.MotionEvent.ACTION_DOWN -> { dx = ev.rawX; dy = ev.rawY; false }
                         android.view.MotionEvent.ACTION_MOVE -> {
                             val dX = ev.rawX - dx; val dY = ev.rawY - dy
-                            alvo.translationX += dX; alvo.translationY += dY
+                            val alp = alvo.layoutParams as FrameLayout.LayoutParams; alp.leftMargin += dX.toInt(); alp.topMargin += dY.toInt(); alvo.layoutParams = alp
                             dx = ev.rawX; dy = ev.rawY
-                            v.translationX += dX; v.translationY += dY
+                            val vlp = v.layoutParams as FrameLayout.LayoutParams; vlp.leftMargin += dX.toInt(); vlp.topMargin += dY.toInt(); v.layoutParams = vlp
                             salvarPos(nome, alvo)
                             true
                         }
@@ -341,6 +345,21 @@ class MainActivity : Activity() {
         root.addView(telaHudMovel)
         // =================================
 
+        
+        // Botões soltos no root para permitir arrastar livremente
+        fun addBotaoRoot(b: Button, x: Int, y: Int) {
+            if (b.parent != null) (b.parent as android.view.ViewGroup).removeView(b)
+            b.layoutParams = FrameLayout.LayoutParams(dp(90), dp(50)).apply {
+                leftMargin = dp(x); topMargin = dp(y)
+            }
+            root.addView(b)
+        }
+        addBotaoRoot(btnFreio, 20, 300)
+        addBotaoRoot(btnAcel, 120, 300)
+        addBotaoRoot(btnEsq, 20, 400)
+        addBotaoRoot(btnDir, 120, 400)
+        addBotaoRoot(btnAuto, 250, 20)
+
         setContentView(root)
 
   btnAuto.setOnClickListener{
@@ -357,7 +376,7 @@ class MainActivity : Activity() {
    renderer.jogando=true
    menu.visibility=View.GONE
    hud.visibility=View.VISIBLE
-   linhaPedais.visibility=View.VISIBLE
+   
    if(!fisica.automatico){ btnMais.visibility=View.VISIBLE; btnMenos.visibility=View.VISIBLE }
    som.iniciar()
    Thread{
