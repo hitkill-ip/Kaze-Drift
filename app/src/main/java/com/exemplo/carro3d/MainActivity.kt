@@ -235,6 +235,11 @@ class MainActivity : Activity() {
                 btnEsq.visibility = View.GONE
                 btnDir.visibility = View.GONE
                 btnAuto.visibility = View.GONE
+                btnFreio.visibility = View.GONE
+                btnAcel.visibility = View.GONE
+                btnEsq.visibility = View.GONE
+                btnDir.visibility = View.GONE
+                btnAuto.visibility = View.GONE
                 btnFreio.visibility = View.VISIBLE
                 btnAcel.visibility = View.VISIBLE
                 btnEsq.visibility = View.VISIBLE
@@ -269,6 +274,13 @@ class MainActivity : Activity() {
             text = "VOLTAR"
             setOnClickListener {
                 telaHudMovel.visibility = View.GONE
+                if (renderer.jogando) {
+                    btnFreio.visibility = View.VISIBLE
+                    btnAcel.visibility = View.VISIBLE
+                    btnEsq.visibility = View.VISIBLE
+                    btnDir.visibility = View.VISIBLE
+                    btnAuto.visibility = View.VISIBLE
+                }
                 if (renderer.jogando) {
                     btnFreio.visibility = View.VISIBLE
                     btnAcel.visibility = View.VISIBLE
@@ -352,6 +364,13 @@ class MainActivity : Activity() {
                     btnDir.visibility = View.VISIBLE
                     btnAuto.visibility = View.VISIBLE
                 }
+                if (renderer.jogando) {
+                    btnFreio.visibility = View.VISIBLE
+                    btnAcel.visibility = View.VISIBLE
+                    btnEsq.visibility = View.VISIBLE
+                    btnDir.visibility = View.VISIBLE
+                    btnAuto.visibility = View.VISIBLE
+                }
                 if (!renderer.jogando) {
                     btnFreio.visibility = View.GONE
                     btnAcel.visibility = View.GONE
@@ -362,40 +381,7 @@ class MainActivity : Activity() {
             }
         }
         
-        fun criarCopiaEditor(texto: String, cor: Int, alvo: Button, nome: String) {
-            val b = Button(this).apply {
-                this.text = texto
-                setBackgroundColor(cor)
-                setTextColor(Color.WHITE)
-                val alp = alvo.layoutParams as FrameLayout.LayoutParams
-                layoutParams = FrameLayout.LayoutParams(alp.width, alp.height).apply {
-                    leftMargin = alp.leftMargin
-                    topMargin = alp.topMargin
-                }
-                var dx = 0f; var dy = 0f
-                setOnTouchListener { v, ev ->
-                    when (ev.action) {
-                        android.view.MotionEvent.ACTION_DOWN -> { dx = ev.rawX; dy = ev.rawY; true }
-                        android.view.MotionEvent.ACTION_MOVE -> {
-                            val lp = v.layoutParams as FrameLayout.LayoutParams
-                            lp.leftMargin += (ev.rawX - dx).toInt()
-                            lp.topMargin += (ev.rawY - dy).toInt()
-                            dx = ev.rawX; dy = ev.rawY
-                            v.layoutParams = lp
-                            val alp2 = alvo.layoutParams as FrameLayout.LayoutParams
-                            alp2.leftMargin = lp.leftMargin
-                            alp2.topMargin = lp.topMargin
-                            alvo.layoutParams = alp2
-                            salvarPos(nome, alvo)
-                            true
-                        }
-                        else -> false
-                    }
-                }
-            }
-            telaHudMovel.addView(b)
-        }
-
+        
         criarCopiaEditor("FREIO", Color.RED, btnFreio, "freio")
         criarCopiaEditor("ACELERAR", Color.GREEN, btnAcel, "acel")
         criarCopiaEditor("◄", Color.BLUE, btnEsq, "esq")
