@@ -13,6 +13,8 @@ import android.graphics.Color
 
 
 class MainActivity : Activity() {
+    lateinit var telaCfg: FrameLayout
+    lateinit var telaHudMovel: FrameLayout
  var fisica = CarroFisica()
  var som = SomMotor()
  lateinit var renderer: CarroRenderer
@@ -65,15 +67,15 @@ class MainActivity : Activity() {
     val btnDir = hold(Button(this).apply{ text="▶"; setBackgroundColor(Color.BLUE) }, { renderer.direita=true }, { renderer.direita=false })
     val linhaDir = LinearLayout(this).apply{ orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER; addView(btnEsq); addView(btnDir) }
     
-    val btnConfig = Button(this).apply{ text="⚙"; setBackgroundColor(Color.DKGRAY) }
-    root.addView(btnConfig, FrameLayout.LayoutParams(dp(55),dp(55)).apply{ gravity=Gravity.TOP or Gravity.END; topMargin=dp(48); rightMargin=dp(8) })
+    val btnConfig = Button(this).apply{ text=""; visibility=View.GONE }
+    // btnConfig (engrenagem) removido
     val seekHud = android.widget.SeekBar(this).apply{ max=100; progress=50 }
     val swManualCfg = android.widget.Switch(this).apply{ text="Manual ON / Auto OFF"; setTextColor(Color.WHITE) }
     val btnEditarHud = Button(this).apply{ text="MOVER BOTÕES: LIGAR" }
     val btnFecharCfg = Button(this).apply{ text="FECHAR" }
     val painelCfg = LinearLayout(this).apply{ orientation=LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#EE222222")); setPadding(dp(16),dp(16),dp(16),dp(16)); visibility=android.view.View.GONE; addView(TextView(this@MainActivity).apply{ text="CONFIGURAÇÕES"; setTextColor(Color.WHITE); textSize=18f }); addView(TextView(this@MainActivity).apply{ text="Tamanho do HUD"; setTextColor(Color.WHITE) }); addView(seekHud); addView(swManualCfg); addView(btnEditarHud); addView(btnFecharCfg) }
     root.addView(painelCfg, FrameLayout.LayoutParams(dp(300),-2).apply{ gravity=Gravity.CENTER })
-    btnConfig.setOnClickListener{ painelCfg.visibility = if(painelCfg.visibility==android.view.View.VISIBLE) android.view.View.GONE else android.view.View.VISIBLE }
+    // listener da engrenagem removido
     btnFecharCfg.setOnClickListener{ painelCfg.visibility=android.view.View.GONE }
     seekHud.setOnSeekBarChangeListener(object: android.widget.SeekBar.OnSeekBarChangeListener{ override fun onProgressChanged(s: android.widget.SeekBar?, v: Int, u: Boolean){ val e=0.6f+v/100f; listOf(btnEsq,btnDir,btnAcel,btnFreio).forEach{ it.scaleX=e; it.scaleY=e } } override fun onStartTrackingTouch(s: android.widget.SeekBar?){} override fun onStopTrackingTouch(s: android.widget.SeekBar?){} })
     btnEditarHud.setOnClickListener{ editandoHud=!editandoHud; btnEditarHud.text=if(editandoHud) "MOVER: DESLIGAR - ARRASTE OS BOTÕES" else "MOVER BOTÕES: LIGAR"; android.widget.Toast.makeText(this, if(editandoHud) "Arraste os botões!" else "Travado!", android.widget.Toast.LENGTH_SHORT).show() }
@@ -129,7 +131,7 @@ class MainActivity : Activity() {
 
         val btnConfigMenu = Button(this).apply {
             text = "CONFIGURAÇÃO"
-            setOnClickListener { /* sem ação por enquanto */ }
+            setOnClickListener { telaCfg.visibility = View.VISIBLE }
         }
 
         val btnSair = Button(this).apply {
@@ -142,6 +144,99 @@ class MainActivity : Activity() {
         menuTopo.addView(btnSair)
         root.addView(menuTopo)
         // -----------------------------------------
+
+        
+        // ===== NOVA TELA CHEIA DE CONFIGURAÇÕES =====
+        telaCfg = FrameLayout(this).apply {
+            layoutParams = FrameLayout.LayoutParams(-1, -1)
+            setBackgroundColor(Color.BLACK)
+            visibility = View.GONE
+        }
+
+        telaHudMovel = FrameLayout(this).apply {
+            layoutParams = FrameLayout.LayoutParams(-1, -1)
+            setBackgroundColor(Color.BLACK)
+            visibility = View.GONE
+        }
+
+        fun criarBotaoMovel(texto: String, cor: Int): Button {
+            val b = Button(this).apply {
+                this.text = texto
+                setBackgroundColor(cor)
+                setTextColor(Color.WHITE)
+                layoutParams = FrameLayout.LayoutParams(dp(90), dp(50)).apply {
+                    leftMargin = dp(20); topMargin = dp(100)
+                }
+                var dx = 0f; var dy = 0f
+                setOnTouchListener { v, ev ->
+                    when (ev.action) {
+                        android.view.MotionEvent.ACTION_DOWN -> { dx = ev.rawX; dy = ev.rawY; false }
+                        android.view.MotionEvent.ACTION_MOVE -> {
+                            val lp = v.layoutParams as FrameLayout.LayoutParams
+                            lp.leftMargin += (ev.rawX - dx).toInt()
+                            lp.topMargin += (ev.rawY - dy).toInt()
+                            dx = ev.rawX; dy = ev.rawY
+                            v.layoutParams = lp
+                            true
+                        }
+                        else -> false
+                    }
+                }
+            }
+            return b
+        }
+
+        val btnHudJogo = Button(this).apply {
+            text = "HUD do jogo"
+            setOnClickListener {
+                telaCfg.visibility = View.GONE
+                telaHudMovel.visibility = View.VISIBLE
+            }
+        }
+
+        val btnFecharHud = Button(this).apply {
+            text = "FECHAR HUD"
+            setOnClickListener { telaHudMovel.visibility = View.GONE }
+        }
+
+        val layoutCfgFull = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = FrameLayout.LayoutParams(-1, -1)
+        }
+        layoutCfgFull.addView(TextView(this).apply {
+            text = "CONFIGURAÇÕES"
+            setTextColor(Color.WHITE)
+            textSize = 24f
+            gravity = Gravity.CENTER
+        })
+        layoutCfgFull.addView(btnHudJogo)
+        layoutCfgFull.addView(Button(this).apply {
+            text = "FECHAR"
+            setOnClickListener { telaCfg.visibility = View.GONE }
+        })
+        telaCfg.addView(layoutCfgFull)
+
+        telaHudMovel.addView(criarBotaoMovel("FREIO", Color.RED))
+        telaHudMovel.addView(criarBotaoMovel("ACELERAR", Color.GREEN))
+        telaHudMovel.addView(criarBotaoMovel("◄", Color.BLUE))
+        telaHudMovel.addView(criarBotaoMovel("►", Color.BLUE))
+        telaHudMovel.addView(criarBotaoMovel("AUTO", Color.DKGRAY))
+
+        // Botão fechar dentro da tela preta (fixo no topo)
+        val btnFecharTopo = Button(this).apply {
+            text = "VOLTAR"
+            setOnClickListener { telaHudMovel.visibility = View.GONE }
+            layoutParams = FrameLayout.LayoutParams(dp(90), dp(50)).apply {
+                gravity = Gravity.TOP or Gravity.END
+                rightMargin = dp(10); topMargin = dp(10)
+            }
+        }
+        telaHudMovel.addView(btnFecharTopo)
+
+        root.addView(telaCfg)
+        root.addView(telaHudMovel)
+        // ============================================
 
         setContentView(root)
 
