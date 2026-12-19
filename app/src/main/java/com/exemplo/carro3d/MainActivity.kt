@@ -1,7 +1,8 @@
+package com.exemplo.carro3d
+
 import android.widget.FrameLayout
 import android.widget.Button
 import android.widget.LinearLayout
-package com.exemplo.carro3d
 import android.app.Activity
 import android.opengl.GLSurfaceView
 import android.os.Bundle
@@ -9,6 +10,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.*
 import android.graphics.Color
+
 
 class MainActivity : Activity() {
  var fisica = CarroFisica()
@@ -122,7 +124,7 @@ class MainActivity : Activity() {
             }
         }
 
-        val btnConfig = Button(this).apply {
+        val btnConfigMenu = Button(this).apply {
             text = "CONFIGURAÇÃO"
             setOnClickListener { /* sem ação por enquanto */ }
         }
@@ -133,7 +135,7 @@ class MainActivity : Activity() {
         }
 
         menuTopo.addView(btnJogar)
-        menuTopo.addView(btnConfig)
+        menuTopo.addView(btnConfigMenu)
         menuTopo.addView(btnSair)
         root.addView(menuTopo)
         // -----------------------------------------
