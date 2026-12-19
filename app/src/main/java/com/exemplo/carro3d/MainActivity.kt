@@ -415,7 +415,7 @@ class MainActivity : Activity() {
         telaHudMovel.addView(btnSalvar)
         telaHudMovel.addView(btnReset)
         telaHudMovel.addView(btnFecharHud)
-        root.addView(telaHudMovel)
+        // root.addView(telaHudMovel) duplicado removido
         // =================================
 
         
